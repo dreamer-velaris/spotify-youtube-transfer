@@ -1,4 +1,4 @@
-# Spotify to YouTube Playlist Transfer App 🎵➡️📺
+# TuneBridge: A Spotify to YouTube Playlist Transfer App 🎵➡️📺
 
 A Fla wsk-basedeb app to transfer Spotify playlists or liked songs directly to YouTube playlists.
 
