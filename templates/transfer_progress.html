@@ -1,0 +1,114 @@
+<!-- templates/transfer_progress.html -->
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Transferring Playlist...</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; }
+        h2 { margin-bottom: 20px; }
+        #progress-container {
+            width: 100%; max-width: 600px; border: 1px solid #ccc;
+            border-radius: 10px; padding: 20px;
+        }
+        #bar-wrapper {
+            width: 100%; background-color: #eee;
+            border-radius: 8px; height: 24px;
+            margin-top: 10px;
+        }
+        #progress-bar {
+            height: 100%; width: 0%;
+            background-color: #1DB954;
+            border-radius: 8px;
+        }
+        .info { margin-top: 10px; }
+        .error { color: red; font-weight: bold; }
+        .success { color: green; font-weight: bold; }
+        button {
+            margin-top: 20px;
+            padding: 5px 10px;
+            background-color: #f44336;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #d32f2f;
+        }
+    </style>
+</head>
+<body>
+    <h2>Transferring Playlist to YouTube...</h2>
+    <div id="progress-container">
+        <div><strong>Status:</strong> <span id="status">Starting...</span></div>
+        <div class="info"><strong>Current Track:</strong> <span id="current">-</span></div>
+        <div class="info"><strong>Progress:</strong> <span id="done">0</span> / <span id="total">0</span></div>
+        <div class="info"><strong>Speed:</strong> <span id="speed">0</span></div>
+        <div class="info"><strong>ETA:</strong> <span id="eta">Calculating...</span></div>
+
+        <div id="bar-wrapper">
+            <div id="progress-bar"></div>
+        </div>
+
+        <button onclick="cancelTransfer()">Cancel Transfer</button>
+    </div>
+
+    <div id="final"></div>
+    <div id="errors" class="error"></div>
+
+    <script>
+        let interval = setInterval(fetchProgress, 800);
+
+        function fetchProgress() {
+            fetch('/transfer/progress')
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById("status").innerText = data.status;
+                    document.getElementById("current").innerText = data.current_track || "-";
+                    document.getElementById("done").innerText = data.done;
+                    document.getElementById("total").innerText = data.total;
+                    document.getElementById("speed").innerText = data.speed;
+                    document.getElementById("eta").innerText = data.eta;
+
+                    const percent = (data.done / data.total) * 100;
+                    document.getElementById("progress-bar").style.width = percent + "%";
+
+                    if (data.status === 'done') {
+                        clearInterval(interval);
+                        document.getElementById("final").innerHTML = `
+                            <p class="success">✅ Transfer Complete! 
+                            <a href="${data.youtube_url}" target="_blank">View on YouTube</a></p>
+                            <button onclick="window.location.href='/spotify/playlists'">⬅️ Back to Playlists</button>
+                        `;
+                    }
+
+                    if (data.status === 'cancelled') {
+                        clearInterval(interval);
+                        document.getElementById("final").innerHTML = `
+                            <p class="error">❌ Transfer Cancelled.</p>
+                            <button onclick="window.location.href='/spotify/playlists'">⬅️ Back to Playlists</button>
+                        `;
+                    }
+
+                    if (data.status === 'error') {
+                        clearInterval(interval);
+                        document.getElementById("final").innerHTML = `
+                            <p class="error">❌ Transfer Failed.</p>
+                            <button onclick="window.location.href='/spotify/playlists'">⬅️ Back to Playlists</button>
+                        `;
+                        if (data.errors && data.errors.length > 0) {
+                            const errList = data.errors.map(e => `<li><strong>${e.track}</strong>: ${e.error}</li>`).join("");
+                            document.getElementById("errors").innerHTML = `<ul>${errList}</ul>`;
+                        }
+                    }
+                });
+        }
+
+        function cancelTransfer() {
+            fetch('/transfer/cancel', { method: 'POST' })
+                .then(() => alert("Transfer cancelled."));
+        }
+    </script>
+
+</body>
+</html>

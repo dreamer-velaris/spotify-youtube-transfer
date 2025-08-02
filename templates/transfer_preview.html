@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Preview Playlist Transfer</title>
+</head>
+<body>
+    <h2>Preview: Songs to Transfer</h2>
+    <ul>
+        {% for song in songs %}
+            <li>{{ song }}</li>
+        {% endfor %}
+    </ul>
+
+    <form action="{{ url_for('confirm_transfer', playlist_id=playlist_id) }}" method="post">
+        <button type="submit">Confirm & Transfer to YouTube</button>
+    </form>
+
+    <br><a href="{{ url_for('home') }}">Back to Home</a>
+</body>
+</html>
