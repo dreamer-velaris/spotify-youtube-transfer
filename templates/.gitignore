@@ -1,0 +1,10 @@
+.env
+client_secret.json
+__pycache__/
+*.pyc
+*.sqlite3
+.DS_Store
+.env.*
+*.log
+.idea/
+.vscode/
